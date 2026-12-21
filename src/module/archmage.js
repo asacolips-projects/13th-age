@@ -30,6 +30,7 @@ import { ArchmagePowerImporterApplication } from "./applications/power-importer.
 import { ArchmageActiveEffectSheetV2 } from "./active-effects/effect-sheet-v2.js";
 import { baselineMonsterDialog } from "./actor/baseline-monster.js";
 import FlexibleAttacks from "./rolls/FlexibleAttacks.mjs";
+import { offerEditionChoice } from "./setup/edition-dialog.js";
 
 Hooks.once("init", async function () {
 
@@ -111,6 +112,14 @@ Hooks.once("init", async function () {
 		default: false,
 		config: true,
 		requiresReload: true
+	});
+
+	// Hidden: whether the first-load edition dialog has been answered in this world.
+	game.settings.register("archmage", "editionDialogShown", {
+		scope: "world",
+		type: Boolean,
+		default: false,
+		config: false
 	});
 
 	game.settings.register("archmage", "alternateIconRollingMethod", {
@@ -941,6 +950,9 @@ Hooks.once("ready", async () => {
 
 	// Build the module art map. See module/setup/register-module-art.js for more details.
 	registerModuleArt();
+
+	// First world load: ask the GM which edition's rules to use.
+	offerEditionChoice();
 });
 
 /* ---------------------------------------------- */

@@ -320,6 +320,11 @@ ARCHMAGE:
     optionalBaseCritRangeHint: Optional rule expanding everyone's base crit range to 18+ instead of 20.
     secondEditionHint: Turn this on to use the 13th Age second edition rules, off if you'd prefer the first edition rules.
     secondEditionName: Use 2e Rules
+    editionDialog:
+      title: Choose 13th Age Edition
+      content: Which edition's rules should this world use? You can change this later under Game Settings -> 13th Age -> Edition Rules.
+      first: 1st Edition
+      second: 2nd Edition
     alternateIconRollingMethodHint: Turn this on to use Jonathan's alternate icon rolling method, which allows you to roll for icons in the moment instead of at the start of the arc.
     alternateIconRollingMethodName: Use Alternate Icon Rolling Method
     ShowDebugLogsHint: Turn this on for bug reports
