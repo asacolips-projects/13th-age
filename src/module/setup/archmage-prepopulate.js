@@ -45,11 +45,14 @@ export class ArchmagePrepopulate {
 	 *   Array of clean class names, such as ['fighter','barbarian'].
 	 * @param {string} race
 	 *   Character race.
+	 * @param {boolean} [multiclass]
+	 *   Whether the character is multiclassed, which adds the multiclass feats.
+	 *   Defaults to having more than one class.
 	 *
 	 * @returns {Set<string>}
 	 *   Collection IDs of the compendiums.
 	 */
-	getDefaultPacks(classes = [], race = "") {
+	getDefaultPacks(classes = [], race = "", multiclass = classes.length > 1) {
 		const secondEdition = game.settings.get("archmage", "secondEdition");
 		// The 2e version of a compendium, when there is one, replaces the 1e one.
 		const preferred = (packs1e, packs2e) => secondEdition && packs2e.length ? packs2e : packs1e;
@@ -65,14 +68,11 @@ export class ArchmagePrepopulate {
 		}
 
 		// Class powers.
-		let classPackCount = 0;
 		for (const cls of classes) {
-			const packs = preferred(
+			add(preferred(
 				game.packs.filter((p) => cls === this.cleanClassName(p.metadata.name, true) && !p.metadata.name.includes("2e")),
 				game.packs.filter((p) => cls === this.cleanClassName(p.metadata.name, true) && p.metadata.name.includes("2e"))
-			);
-			classPackCount += packs.length;
-			add(packs);
+			));
 		}
 
 		// Animal companion, for the classes that have one.
@@ -81,7 +81,7 @@ export class ArchmagePrepopulate {
 		}
 
 		// Multiclass feats.
-		if (classPackCount > 1) {
+		if (multiclass) {
 			add(game.packs.filter((p) => p.metadata.label == "Multiclass Feats"));
 		}
 
@@ -397,7 +397,11 @@ export class ArchmagePrepopulate {
 	async getImportData(classes = [], race = "", actor = null) {
 		const validClasses = Object.keys(CONFIG.ARCHMAGE.classList);
 		const compendiumClasses = classes.filter((a) => validClasses.includes(a));
-		const defaults = this.getDefaultPacks(compendiumClasses, race);
+		// Multiclassed the way the rest of the system sees it, rather than by
+		// counting compendiums: several modules can each ship one for the same
+		// class (e.g. two "rogue-2e").
+		const multiclass = actor?.isMulticlass?.() ?? compendiumClasses.length > 1;
+		const defaults = this.getDefaultPacks(compendiumClasses, race, multiclass);
 		const secondEdition = game.settings.get("archmage", "secondEdition");
 		const featsLabel = secondEdition && game.packs.some((p) => p.metadata.name == "universal-feats-2e")
 			? "Universal Feats"
